@@ -139,7 +139,7 @@ func runServe(frontendFS fs.FS) error {
 	alertEngine := alerts.New(sqliteDB, duckDB, notifier, bus, alertLogger)
 	go alertEngine.Start(sigCtx)
 
-	logger.Info("symbiont starting", "port", cfg.APIPort, "url", "http://localhost:"+cfg.APIPort)
+	logger.Info("symbiont starting", "addr", cfg.ListenAddr(), "url", cfg.LocalURL())
 	if err := server.Run(sigCtx); err != nil {
 		return fmt.Errorf("server error: %w", err)
 	}

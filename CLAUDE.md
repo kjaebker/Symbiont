@@ -275,6 +275,7 @@ SYMBIONT_APEX_PASS     # Apex login password
 SYMBIONT_DB_PATH       # DuckDB file path
 SYMBIONT_SQLITE_PATH   # SQLite file path
 SYMBIONT_API_PORT      # Default: 8420
+SYMBIONT_API_BIND      # Listen address; default all interfaces (127.0.0.1 behind a proxy)
 SYMBIONT_TOKEN         # Used by CLI and MCP server
 ```
 
