@@ -2,6 +2,7 @@ package config
 
 import (
 	"log"
+	"net"
 	"os"
 	"strconv"
 	"strings"
@@ -26,6 +27,10 @@ type Config struct {
 
 	// API server
 	APIPort string
+	// APIBind is the address the API server listens on. Empty means every
+	// interface. Set 127.0.0.1 when a reverse proxy on the same machine
+	// (Tailscale Serve, Caddy, a Cloudflare Tunnel) is the only way in.
+	APIBind string
 	Token   string
 
 	// Logging
@@ -63,6 +68,7 @@ func Load() *Config {
 		DBPath:     envOrDefault("SYMBIONT_DB_PATH", "telemetry.db"),
 		SQLitePath: envOrDefault("SYMBIONT_SQLITE_PATH", "app.db"),
 		APIPort:    envOrDefault("SYMBIONT_API_PORT", "8420"),
+		APIBind:    os.Getenv("SYMBIONT_API_BIND"),
 		LogLevel:   envOrDefault("SYMBIONT_LOG_LEVEL", "info"),
 		Token:      os.Getenv("SYMBIONT_TOKEN"),
 		FrontendPath: envOrDefault("SYMBIONT_FRONTEND_PATH", "./frontend/dist"),
@@ -100,6 +106,23 @@ func Load() *Config {
 	}
 
 	return cfg
+}
+
+// ListenAddr is the host:port the API server listens on.
+func (c *Config) ListenAddr() string {
+	return net.JoinHostPort(c.APIBind, c.APIPort)
+}
+
+// LocalURL is the base URL processes on this machine use to reach the API.
+// It follows APIBind, so loopback callers keep working when the server is
+// bound to one specific address.
+func (c *Config) LocalURL() string {
+	host := c.APIBind
+	switch host {
+	case "", "0.0.0.0", "::", "[::]":
+		host = "localhost"
+	}
+	return "http://" + net.JoinHostPort(strings.Trim(host, "[]"), c.APIPort)
 }
 
 // splitList parses a comma-separated list, trimming spaces and dropping empties.

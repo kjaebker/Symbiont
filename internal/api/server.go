@@ -90,7 +90,7 @@ func New(cfg *config.Config, duck *db.DuckDB, sqlite *db.SQLiteDB, apexClient ap
 	handler = RequestID(handler)
 
 	s.http = &http.Server{
-		Addr:              ":" + cfg.APIPort,
+		Addr:              cfg.ListenAddr(),
 		Handler:           handler,
 		ReadHeaderTimeout: 10 * time.Second,
 	}
@@ -256,7 +256,7 @@ func (s *Server) registerRoutes(mux *http.ServeMux) {
 	// Register each method explicitly; a bare "/api/mcp" pattern (no method prefix)
 	// conflicts with "GET /" in Go 1.22's mux.
 	if s.cfg.Token != "" {
-		mcpHandler := newMCPHTTPHandler(s.cfg.APIPort, s.cfg.Token)
+		mcpHandler := newMCPHTTPHandler(s.cfg.LocalURL(), s.cfg.Token)
 		mux.Handle("POST /api/mcp", mcpHandler)
 		mux.Handle("GET /api/mcp", mcpHandler)
 		mux.Handle("DELETE /api/mcp", mcpHandler)

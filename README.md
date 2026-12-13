@@ -197,9 +197,24 @@ Backups run nightly to the `backups/` subdirectory of your data directory and ar
 
 ## Remote Access
 
-Use Tailscale rather than exposing port 8420 to the internet. The API uses HTTP (not HTTPS) — Tailscale encrypts traffic end-to-end.
+Don't expose port 8420 to the internet. The simplest private setup is [Tailscale](https://tailscale.com):
 
-Restrict access via Tailscale ACLs to only your own devices.
+**Tailscale Serve (recommended).** Symbiont listens on localhost only, and Tailscale serves it over HTTPS with a real certificate at your machine's tailnet name:
+
+```bash
+# /etc/symbiont/env (or .env)
+SYMBIONT_API_BIND=127.0.0.1
+
+sudo systemctl restart symbiont
+sudo tailscale serve --bg --https=8420 http://127.0.0.1:8420
+# → https://<machine>.<tailnet>.ts.net:8420
+```
+
+Serve listens on the machine's Tailscale address, so it can reuse port 8420 while Symbiont holds 127.0.0.1:8420. Use `--https=443` instead for a URL without a port, if nothing else on the machine serves 443. The setting survives reboots; `tailscale serve status` shows it and `tailscale serve --https=8420 off` removes it.
+
+**Plain tailnet access.** Leave `SYMBIONT_API_BIND` empty and open `http://<machine>:8420` from any tailnet device. Traffic is still encrypted by Tailscale, but the port is also open on your LAN.
+
+Either way, restrict access with Tailscale grants to your own devices. The same localhost binding works behind any other reverse proxy on the machine (Caddy, nginx, a Cloudflare Tunnel).
 
 ---
 

@@ -170,6 +170,7 @@ func clearOptional(t *testing.T) {
 		"SYMBIONT_DB_PATH",
 		"SYMBIONT_SQLITE_PATH",
 		"SYMBIONT_API_PORT",
+		"SYMBIONT_API_BIND",
 		"SYMBIONT_LOG_LEVEL",
 		"SYMBIONT_POLL_INTERVAL",
 		"SYMBIONT_RETENTION_DAYS",
@@ -178,5 +179,27 @@ func clearOptional(t *testing.T) {
 		"SYMBIONT_BACKUP_DIR",
 	} {
 		t.Setenv(key, "")
+	}
+}
+
+func TestListenAndLocalURL(t *testing.T) {
+	cases := []struct {
+		bind, wantListen, wantURL string
+	}{
+		{"", ":8420", "http://localhost:8420"},
+		{"0.0.0.0", "0.0.0.0:8420", "http://localhost:8420"},
+		{"::", "[::]:8420", "http://localhost:8420"},
+		{"127.0.0.1", "127.0.0.1:8420", "http://127.0.0.1:8420"},
+		{"100.64.0.5", "100.64.0.5:8420", "http://100.64.0.5:8420"},
+		{"::1", "[::1]:8420", "http://[::1]:8420"},
+	}
+	for _, c := range cases {
+		cfg := &Config{APIPort: "8420", APIBind: c.bind}
+		if got := cfg.ListenAddr(); got != c.wantListen {
+			t.Errorf("ListenAddr(%q): got %q, want %q", c.bind, got, c.wantListen)
+		}
+		if got := cfg.LocalURL(); got != c.wantURL {
+			t.Errorf("LocalURL(%q): got %q, want %q", c.bind, got, c.wantURL)
+		}
 	}
 }

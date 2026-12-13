@@ -1,7 +1,6 @@
 package api
 
 import (
-	"fmt"
 	"net/http"
 
 	"github.com/kjaebker/symbiont/internal/cli"
@@ -19,8 +18,7 @@ import (
 //
 // fallbackToken is used to register tools at startup (e.g. for server metadata)
 // but per-request calls use the caller's token extracted from the request.
-func newMCPHTTPHandler(apiPort, fallbackToken string) http.Handler {
-	apiBase := fmt.Sprintf("http://localhost:%s", apiPort)
+func newMCPHTTPHandler(apiBase, fallbackToken string) http.Handler {
 	fallbackClient := cli.NewAPIClient(apiBase, fallbackToken).WithSource("mcp")
 
 	mcpServer := server.NewMCPServer(
