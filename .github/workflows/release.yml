@@ -52,9 +52,12 @@ jobs:
           name: frontend-dist
           path: frontend/dist
 
+      # Latest patched Go, not go.mod's minimum (1.25.0): the standard library
+      # (net/http, crypto/tls) is compiled into the binary, so its security
+      # fixes only ship when releases are built with a current Go.
       - uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version: stable
 
       - name: Install cross-compiler (Linux arm64 only)
         if: matrix.apt_packages != ''
