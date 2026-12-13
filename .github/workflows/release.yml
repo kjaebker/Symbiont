@@ -28,10 +28,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # Pinned, not ubuntu-latest: the cgo build links against the runner's glibc,
+          # so a newer runner makes binaries that fail on Ubuntu 24.04 (GLIBC_2.43 not found).
+          - os: ubuntu-24.04
             goos: linux
             goarch: amd64
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             goos: linux
             goarch: arm64
             apt_packages: gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
